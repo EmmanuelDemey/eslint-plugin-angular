@@ -15,7 +15,9 @@ var commonFalsePositives = require('./utils/commonFalsePositives');
 var eslintTester = new RuleTester();
 eslintTester.run('typecheck-object', rule, {
     valid: [
-        'angular.isObject({})'
+        'angular.isObject({})',
+        'var input = getInput(); var type = input.attrs.type; if (type === "object") {}',
+        'function check(type) { return type === "object"; }'
     ].concat(commonFalsePositives),
     invalid: [
         {code: 'typeof variable === "object"', errors: [{message: 'You should use the angular.isObject method'}]},

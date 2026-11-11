@@ -15,7 +15,9 @@ var commonFalsePositives = require('./utils/commonFalsePositives');
 var eslintTester = new RuleTester();
 eslintTester.run('typecheck-array', rule, {
     valid: [
-        'angular.isArray([])'
+        'angular.isArray([])',
+        'var input = getInput(); var type = input.attrs.type; if (type === "[object Array]") {}',
+        'function check(type) { return type === "[object Array]"; }'
     ].concat(commonFalsePositives),
     invalid: [
         {code: 'Object.prototype.toString.call([]) === "[object Array]"', errors: [{message: 'You should use the angular.isArray method'}]},

@@ -15,7 +15,9 @@ var commonFalsePositives = require('./utils/commonFalsePositives');
 var eslintTester = new RuleTester();
 eslintTester.run('typecheck-date', rule, {
     valid: [
-        'angular.isDate(variable)'
+        'angular.isDate(variable)',
+        'var input = getInput(); var type = input.attrs.type; if (type === "[object Date]") {}',
+        'function check(type) { return type === "[object Date]"; }'
     ].concat(commonFalsePositives),
     invalid: [
         {code: 'Object.prototype.toString.call(variable) === "[object Date]"', errors: [{message: 'You should use the angular.isDate method'}]},

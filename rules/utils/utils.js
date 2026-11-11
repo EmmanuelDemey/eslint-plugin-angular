@@ -31,6 +31,7 @@ module.exports = {
     convertStringToRegex: convertStringToRegex,
     isTypeOfStatement: isTypeOfStatement,
     isToStringStatement: isToStringStatement,
+    isTypeCheckOperand: isTypeCheckOperand,
     isArrayType: isArrayType,
     isFunctionType: isFunctionType,
     isNamedInlineFunction: isNamedInlineFunction,
@@ -120,6 +121,59 @@ function convertStringToRegex(string) {
  */
 function isTypeOfStatement(node) {
     return node.type === 'Identifier' || (node.type === 'UnaryExpression' && node.operator === 'typeof');
+}
+
+/**
+ * Find the variable an identifier refers to, walking up the scope chain.
+ *
+ * @param {Object} node The Identifier node.
+ * @param {Object} context The rule context.
+ * @returns {Object|null} The resolved variable, or null if undeclared.
+ */
+function findVariable(node, context) {
+    var scope = context.sourceCode.getScope(node);
+    while (scope) {
+        var variable = scope.set.get(node.name);
+        if (variable) {
+            return variable;
+        }
+        scope = scope.upper;
+    }
+    return null;
+}
+
+/**
+ * Check whether a node holds the result of a type check (`typeof x` or
+ * `Object.prototype.toString.call(x)`).
+ *
+ * An identifier is only considered as such when it is undeclared (unknown
+ * origin) or when one of its assigned values is a type check expression.
+ *
+ * @param {Object} node The node to check.
+ * @param {Object} context The rule context.
+ * @returns {boolean} Whether or not the node holds a type check result.
+ */
+function isTypeCheckOperand(node, context) {
+    if (node.type === 'UnaryExpression' && node.operator === 'typeof') {
+        return true;
+    }
+    if (isToStringStatement(node)) {
+        return true;
+    }
+    if (node.type !== 'Identifier') {
+        return false;
+    }
+    var variable = findVariable(node, context);
+    if (!variable) {
+        return true;
+    }
+    return variable.references.some(function(reference) {
+        var written = reference.writeExpr;
+        return Boolean(written) && (
+            (written.type === 'UnaryExpression' && written.operator === 'typeof') ||
+            isToStringStatement(written)
+        );
+    });
 }
 
 /**

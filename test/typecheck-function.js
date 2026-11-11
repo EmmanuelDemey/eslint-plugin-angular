@@ -15,7 +15,9 @@ var commonFalsePositives = require('./utils/commonFalsePositives');
 var eslintTester = new RuleTester();
 eslintTester.run('typecheck-function', rule, {
     valid: [
-        'angular.isFunction(function() {})'
+        'angular.isFunction(function() {})',
+        'var input = getInput(); var type = input.attrs.type; if (type === "function") {}',
+        'function check(type) { return type === "function"; }'
     ].concat(commonFalsePositives),
     invalid: [
         {code: 'typeof variable === "function"', errors: [{message: 'You should use the angular.isFunction method'}]},

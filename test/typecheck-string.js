@@ -15,7 +15,9 @@ var commonFalsePositives = require('./utils/commonFalsePositives');
 var eslintTester = new RuleTester();
 eslintTester.run('typecheck-string', rule, {
     valid: [
-        'angular.isString("")'
+        'angular.isString("")',
+        'var input = getInput(); var type = input.attrs.type; if (type === "string") {}',
+        'function check(type) { return type === "string"; }'
     ].concat(commonFalsePositives),
     invalid: [
         {code: 'Object.prototype.toString.call(variable) === "[object String]"', errors: [{message: 'You should use the angular.isString method'}]},

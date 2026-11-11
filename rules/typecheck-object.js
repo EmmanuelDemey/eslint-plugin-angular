@@ -28,9 +28,9 @@ module.exports = {
         return {
             BinaryExpression: function(node) {
                 if (node.operator === '===' || node.operator === '!==') {
-                    if (utils.isTypeOfStatement(node.left) || utils.isToStringStatement(node.left)) {
+                    if (utils.isTypeCheckOperand(node.left, context)) {
                         recordError(node.right, node);
-                    } else if (utils.isTypeOfStatement(node.right) || utils.isToStringStatement(node.right)) {
+                    } else if (utils.isTypeCheckOperand(node.right, context)) {
                         recordError(node.left, node);
                     }
                 }

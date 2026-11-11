@@ -15,7 +15,9 @@ var commonFalsePositives = require('./utils/commonFalsePositives');
 var eslintTester = new RuleTester();
 eslintTester.run('typecheck-number', rule, {
     valid: [
-        'angular.isNumber(1)'
+        'angular.isNumber(1)',
+        'var input = getInput(); var type = input.attrs.type; if (type === "number") {}',
+        'function check(type) { return type === "number"; }'
     ].concat(commonFalsePositives),
     invalid: [
         {code: 'Object.prototype.toString.call(variable) === "[object Number]"', errors: [{message: 'You should use the angular.isNumber method'}]},
@@ -35,6 +37,9 @@ eslintTester.run('typecheck-number', rule, {
         {code: 'typeof variable !== "number"', errors: [{message: 'You should use the angular.isNumber method'}]},
         {code: '"[object Number]" !== typeof variable', errors: [{message: 'You should use the angular.isNumber method'}]},
         {code: 'variable !== "number"', errors: [{message: 'You should use the angular.isNumber method'}]},
-        {code: '"number" !== variable', errors: [{message: 'You should use the angular.isNumber method'}]}
+        {code: '"number" !== variable', errors: [{message: 'You should use the angular.isNumber method'}]},
+        {code: 'const type = typeof variable; type === "number"', errors: [{message: 'You should use the angular.isNumber method'}]},
+        {code: 'let type; type = typeof variable; if (type !== "number") {}', errors: [{message: 'You should use the angular.isNumber method'}]},
+        {code: 'var type = Object.prototype.toString.call(variable); "[object Number]" === type', errors: [{message: 'You should use the angular.isNumber method'}]}
     ]
 });
