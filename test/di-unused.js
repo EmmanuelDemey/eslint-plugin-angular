@@ -7,6 +7,11 @@
 var rule = require('../rules/di-unused');
 var RuleTester = require('eslint').RuleTester;
 var commonFalsePositives = require('./utils/commonFalsePositives');
+var typescriptParser = require('@typescript-eslint/parser');
+
+function ts(code) {
+    return {code: code, languageOptions: {parser: typescriptParser}};
+}
 
 // ------------------------------------------------------------------------------
 // Tests
@@ -57,9 +62,42 @@ eslintTester.run('di-unused', rule, {
         'angular.module("").filter("", "");',
         'angular.module("").provider("", "");',
         'angular.module("").run("");',
-        'angular.module("").service("", "");'
+        'angular.module("").service("", "");',
+        // classes
+        'class Ctrl { constructor($http) { this.$http = $http; } } angular.module("").controller("", Ctrl);',
+        'angular.module("").service("", class { constructor($q) { this.$q = $q; } });',
+        'angular.module("").service("", ["$q", class { constructor($q) { this.$q = $q; } }]);',
+        'class Ctrl { } angular.module("").controller("", Ctrl);',
+        // TypeScript constructor parameter properties
+        ts('class Ctrl { constructor(private $http: any) {} load() { return this.$http.get(""); } } angular.module("").controller("", Ctrl);'),
+        ts('class Ctrl { constructor(private readonly $http: any) {} load() { return () => this.$http; } } angular.module("").controller("", Ctrl);'),
+        ts('class Ctrl { constructor(public $http: any) {} } angular.module("").controller("", Ctrl);'),
+        ts('class Ctrl { constructor(protected $http: any) {} } angular.module("").controller("", Ctrl);'),
+        ts('class Ctrl { constructor(readonly $http: any) {} } angular.module("").controller("", Ctrl);'),
+        ts('class Ctrl { constructor(private $http: any) { $http.get(""); } } angular.module("").controller("", Ctrl);')
     ].concat(commonFalsePositives),
     invalid: [
+        // classes
+        {
+            code: 'class Ctrl { constructor($http, $q) { this.$http = $http; } } angular.module("").controller("", Ctrl);',
+            errors: [{message: 'Unused injected value $q'}]
+        }, {
+            code: 'angular.module("").service("", ["$q", class { constructor($q) {} }]);',
+            errors: [{message: 'Unused injected value $q'}]
+        },
+        // TypeScript constructor parameter properties
+        Object.assign(ts('class Ctrl { constructor(private $http: any, private $q: any) {} load() { return this.$http; } } angular.module("").controller("", Ctrl);'), {
+            errors: [{message: 'Unused injected value $q'}]
+        }),
+        Object.assign(ts('class Ctrl { constructor(private readonly $q: any) {} } angular.module("").controller("", Ctrl);'), {
+            errors: [{message: 'Unused injected value $q'}]
+        }),
+        Object.assign(ts('class Ctrl { constructor(private $q: any) {} load() { this.$q = null; } } angular.module("").controller("", Ctrl);'), {
+            errors: [{message: 'Unused injected value $q'}]
+        }),
+        Object.assign(ts('class Ctrl { constructor($q: any) {} } angular.module("").controller("", Ctrl);'), {
+            errors: [{message: 'Unused injected value $q'}]
+        }),
         // animation
         {
             code: 'angular.module("").animation("", function($q) {});',

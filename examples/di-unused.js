@@ -9,3 +9,11 @@ angular.module('myModule').factory('myService', function ($http, $q, $log) {
         $log.log(response.data);
     });
 });
+
+// example - valid: false, errorMessage: "Unused injected value $q"
+class MyController {
+    constructor($http, $q) {
+        this.$http = $http;
+    }
+}
+angular.module('myModule').controller('MyController', MyController);

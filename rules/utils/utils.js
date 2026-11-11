@@ -32,6 +32,7 @@ module.exports = {
     isTypeOfStatement: isTypeOfStatement,
     isToStringStatement: isToStringStatement,
     isTypeCheckOperand: isTypeCheckOperand,
+    findVariable: findVariable,
     isArrayType: isArrayType,
     isFunctionType: isFunctionType,
     isNamedInlineFunction: isNamedInlineFunction,
