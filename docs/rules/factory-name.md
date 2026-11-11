@@ -5,7 +5,6 @@
 All your factorys should have a name starting with the parameter you can define in your config object.
 The second parameter can be a Regexp wrapped in quotes.
 You can not prefix your factorys by "$" (reserved keyword for AngularJS services) ("factory-name":  [2, "ng"])
-*
 
 **Styleguide Reference**
 

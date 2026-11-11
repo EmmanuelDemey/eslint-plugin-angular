@@ -3,7 +3,6 @@
 # timeout-service - use `$timeout` instead of `setTimeout`
 
 Instead of the default setTimeout function, you should use the AngularJS wrapper service $timeout
-*
 
 **Rule based on Angular 1.x**
 

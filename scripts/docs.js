@@ -1,7 +1,7 @@
 'use strict';
 
 var fs = require('fs');
-var parseComments = require('parse-comments');
+var parseRuleComment = require('./parseRuleComment');
 var _ = require('lodash');
 var eslintAngularIndex = require('../index');
 var ruleCategories = require('./ruleCategories.json');
@@ -169,13 +169,13 @@ function _createRule(ruleName) {
     rule.examplesPath = templates.ruleExamplesPath(rule);
 
     // parse rule comments
-    var mainRuleComment = parseComments(fs.readFileSync(rule.sourcePath).toString())[0];
+    var mainRuleComment = parseRuleComment(fs.readFileSync(rule.sourcePath).toString());
 
     // set lead, description, linkDescription and styleguideReferences
     rule.lead = mainRuleComment.lead;
-    rule.description = mainRuleComment.description.trim();
+    rule.description = mainRuleComment.description;
     rule.linkDescription = mainRuleComment.linkDescription ? mainRuleComment.linkDescription : rule.lead;
-    rule.styleguideReferences = mainRuleComment.styleguideReferences || [];
+    rule.styleguideReferences = mainRuleComment.styleguideReferences;
     rule.version = mainRuleComment.version;
     rule.category = mainRuleComment.category || 'uncategorizedRule';
 
