@@ -56,6 +56,23 @@ module.exports = {
                 (configType === 'anonymous' && utils.isFunctionType(arg) && !utils.isNamedInlineFunction(arg));
         }
 
+        function isNonFunctionVariable(arg, node) {
+            if (!utils.isIdentifierType(arg)) {
+                return false;
+            }
+            var reference = context.sourceCode.getScope(node).references.find(function(ref) {
+                return ref.identifier === arg;
+            });
+            var variable = reference && reference.resolved;
+            if (!variable || variable.defs.length === 0) {
+                return false;
+            }
+            return variable.defs.every(function(def) {
+                var init = def.type === 'Variable' && def.node.init;
+                return init && !utils.isFunctionType(init) && !utils.isIdentifierType(init);
+            });
+        }
+
         return {
 
             CallExpression: function(node) {
@@ -68,7 +85,7 @@ module.exports = {
                         return;
                     }
 
-                    if (checkType(firstArgument)) {
+                    if (checkType(firstArgument) || isNonFunctionVariable(firstArgument, node)) {
                         return;
                     }
 

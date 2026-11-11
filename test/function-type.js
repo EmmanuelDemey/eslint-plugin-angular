@@ -67,6 +67,28 @@ valid.push({
 }, {
     code: 'var foo = "foo";angular.module("foo", []).constant("foo", foo)',
     options: ['named']
+}, {
+    code: 'var server = cond ? "http://test/" : "http://production/";angular.module("myMod", []).constant("server", server);',
+    options: ['anonymous']
+}, {
+    code: 'var foo = "foo";angular.module("foo", []).value("foo", foo)',
+    options: ['anonymous']
+}, {
+    code: 'angular.module("foo", []).constant("foo", "bar")',
+    options: ['anonymous']
+}, {
+    code: 'angular.module("foo", []).constant("foo", "bar")',
+    options: ['named']
+});
+
+invalid.push({
+    code: 'var func = function func(Service1) {};app.factory("name", func);',
+    options: ['anonymous'],
+    errors: [{message: 'Use anonymous functions instead of named function'}]
+}, {
+    code: 'app.factory("name", importedFactory);',
+    options: ['anonymous'],
+    errors: [{message: 'Use anonymous functions instead of named function'}]
 });
 
 
