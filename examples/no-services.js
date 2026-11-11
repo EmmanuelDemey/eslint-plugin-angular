@@ -54,3 +54,17 @@ app.controller('MyController', function($resource, $log) {
 app.directive('helloWorld', function($http, $log) {
     // ...
 });
+
+// example - valid: false, errorMessage: "REST API calls should be implemented in a specific service ($http in component)"
+app.component('myComponent', {
+    controller: function($http) {
+        // ...
+    }
+});
+
+// example - valid: true, options: [["http","q"],["controller"]]
+app.component('myComponent', {
+    controller: function($http) {
+        // ...
+    }
+});

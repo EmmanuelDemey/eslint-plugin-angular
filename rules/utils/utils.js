@@ -61,6 +61,7 @@ module.exports = {
     isUIRouterStateDefinition: isUIRouterStateDefinition,
     findIdentiferInScope: findIdentiferInScope,
     getControllerDefinition: getControllerDefinition,
+    getComponentController: getComponentController,
     isAngularServiceImport: isAngularServiceImport,
     getToStringTagType: getToStringTagType
 };
@@ -638,6 +639,68 @@ function getControllerDefinition(context, node) {
     }
     if (isIdentifierType(controllerArg)) {
         return findIdentiferInScope(context, controllerArg, node);
+    }
+}
+
+/**
+ * Resolve an identifier to the value it was declared with
+ * (function declaration or variable initializer).
+ *
+ * @param {Object} context The rule context.
+ * @param {Object} identifier The Identifier node to resolve.
+ *
+ * @returns {Object|undefined} The declaring node.
+ */
+function resolveIdentifierValue(context, identifier) {
+    var variable = findVariable(identifier, context);
+    if (!variable || variable.defs.length === 0) {
+        return;
+    }
+    var def = variable.defs[0].node;
+    if (def.type === 'VariableDeclarator') {
+        return def.init;
+    }
+    return def;
+}
+
+/**
+ * Find the `controller` property value of an Angular component definition.
+ *
+ * Supports inline objects and identifiers referencing an object, and controllers
+ * defined inline, through an identifier, or with the array notation:
+ * ```js
+ * app.component('name', {controller: function($http) {}})
+ * app.component('name', {controller: ['$http', function($http) {}]})
+ * app.component('name', {controller: MyController})
+ * app.component('name', componentDefinition)
+ * ```
+ *
+ * @param {Object} context The rule context.
+ * @param {Object} node The `.component()` CallExpression node.
+ *
+ * @returns {Object|undefined} The controller value: a function (expression or declaration) or an array expression.
+ */
+function getComponentController(context, node) {
+    var definition = node.arguments[1];
+    if (definition && isIdentifierType(definition)) {
+        definition = resolveIdentifierValue(context, definition);
+    }
+    if (!definition || definition.type !== 'ObjectExpression') {
+        return;
+    }
+    var controllerProperty = definition.properties.find(function(property) {
+        return property.type === 'Property' && !property.computed &&
+            (property.key.name === 'controller' || property.key.value === 'controller');
+    });
+    if (!controllerProperty) {
+        return;
+    }
+    var controller = controllerProperty.value;
+    if (isIdentifierType(controller)) {
+        controller = resolveIdentifierValue(context, controller);
+    }
+    if (controller && (isFunctionType(controller) || controller.type === 'FunctionDeclaration' || isArrayType(controller))) {
+        return controller;
     }
 }
 

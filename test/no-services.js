@@ -94,6 +94,36 @@ angularObjectList.forEach(function(object) {
     });
 });
 
+// Component controllers (issue #555)
+valid.push({
+    code: 'angular.module("m").component("dummy", {controller: function(Service1) {}, templateUrl: "a.html"});'
+}, {
+    code: 'angular.module("m").component("dummy", {templateUrl: "a.html"});'
+}, {
+    code: 'angular.module("m").component("dummy", {controller: function($http) {}});',
+    options: [['http'], ['controller']]
+});
+invalid.push({
+    code: 'angular.module("m").component("dummy", {controller: function($http) {}});',
+    errors: [{message: 'REST API calls should be implemented in a specific service ($http in component)'}]
+}, {
+    code: 'angular.module("m").component("dummy", {controller: ["$http", function($http) {}]});',
+    options: [['http']],
+    errors: [{message: 'REST API calls should be implemented in a specific service ($http in component)'}]
+}, {
+    code: 'var DummyComponent = {controller: DummyController, templateUrl: "dummy.html"};' +
+        'function DummyController($http) {}' +
+        'DummyController.$inject = ["$http"];' +
+        'angular.module("m").component("dummy", DummyComponent);',
+    options: [['http', 'resource'], ['component']],
+    errors: [{message: 'REST API calls should be implemented in a specific service ($http in component)'}]
+}, {
+    code: 'var DummyController = function($resource) {};' +
+        'angular.module("m").component("dummy", {controller: DummyController});',
+    options: [{component: ['resource']}],
+    errors: [{message: 'REST API calls should be implemented in a specific service ($resource in component)'}]
+});
+
 // ------------------------------------------------------------------------------
 // Tests
 // ------------------------------------------------------------------------------

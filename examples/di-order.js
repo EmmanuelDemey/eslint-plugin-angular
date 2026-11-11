@@ -58,3 +58,10 @@ beforeEach(inject(function (_$compile_, $httpBackend, _$log_, _$rootScope_) {
     // ...
 }));
 
+
+// example - valid: false, errorMessage: "Injected values should be sorted alphabetically"
+angular.module('myModule').component('myComponent', {
+    controller: function($q, $http) {
+        // ...
+    }
+});

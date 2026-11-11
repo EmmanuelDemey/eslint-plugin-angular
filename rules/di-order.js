@@ -12,6 +12,7 @@
 'use strict';
 
 var angularRule = require('./utils/angular-rule');
+var utils = require('./utils/utils');
 var caseSensitive = 'case_sensitive';
 
 module.exports = {
@@ -51,6 +52,13 @@ module.exports = {
 
         return {
             'angular?animation': checkOrder,
+            'angular?component': function(callee) {
+                var controller = utils.getComponentController(context, callee.parent);
+                if (utils.isArrayType(controller)) {
+                    controller = controller.elements[controller.elements.length - 1];
+                }
+                checkOrder(callee, controller);
+            },
             'angular?config': checkOrder,
             'angular?controller': checkOrder,
             'angular?directive': checkOrder,

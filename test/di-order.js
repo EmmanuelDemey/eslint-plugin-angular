@@ -24,6 +24,10 @@ eslintTester.run('di-order', rule, {
         'angular.module("").provider("", function($http, $q) {this.$get = function($http, $q) {};});',
         'angular.module("").service("", function($http, $q) {});',
         'angular.module("").config(function($httpProvider, $routeProvider) {});',
+        'angular.module("").component("", {controller: function($http, $q) {}});',
+        'angular.module("").component("", {templateUrl: "a.html"});',
+        'angular.module("").component("", {controller: "DummyController"});',
+        'angular.module("").component("", componentDef);',
         'angular.module("").run(function($http, $q) {});',
         'inject(function($http, $q) {});',
         'it(inject(function($http, $q) {}));',
@@ -61,6 +65,20 @@ eslintTester.run('di-order', rule, {
             code: 'angular.module("").animation("", function(analytics, Authentication) {});',
             errors: [{message: 'Injected values should be sorted alphabetically'}],
             options: [true, 'case_sensitive']
+        },
+        // component
+        {
+            code: 'angular.module("").component("", {controller: function($q, $http) {}});',
+            errors: [{message: 'Injected values should be sorted alphabetically'}]
+        }, {
+            code: 'angular.module("").component("", {controller: ["$q", "$http", function($q, $http) {}]});',
+            errors: [{message: 'Injected values should be sorted alphabetically'}]
+        }, {
+            code: 'var DummyComponent = {controller: DummyController}; function DummyController($q, $http) {} angular.module("").component("", DummyComponent);',
+            errors: [{message: 'Injected values should be sorted alphabetically'}]
+        }, {
+            code: 'var DummyController = function($q, $http) {}; angular.module("").component("", {controller: DummyController});',
+            errors: [{message: 'Injected values should be sorted alphabetically'}]
         },
         // animation
         {
