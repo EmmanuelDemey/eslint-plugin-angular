@@ -1,0 +1,14 @@
+# Trivy configuration shared by CI (.github/workflows/trivy.yml) and local runs:
+#   trivy fs --config trivy.yaml .
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+  skip-dirs:
+    - node_modules
+    - coverage
+pkg:
+  # Every dependency of this plugin is a devDependency: without this flag
+  # Trivy hides them all and reports nothing.
+  include-dev-deps: true
